@@ -1,0 +1,22 @@
+.screen {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 32px 40px;
+}
+
+.body {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+  align-items: stretch;
+}
+
+@media (max-width: 640px) {
+  .screen {
+    padding: 20px;
+    gap: 20px;
+  }
+}

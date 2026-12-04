@@ -1,0 +1,24 @@
+{
+	# Clients opening the site by IP send no SNI, and behind Docker's port mapping Caddy
+	# can't tell which IP they used. This picks the certificate for those connections.
+	default_sni {$DEFAULT_SNI:localhost}
+}
+
+# SITE_ADDRESS lists the names/IPs the screen is opened with, comma-separated,
+# e.g. "localhost, 192.168.1.50, turntable.local". Browsers only allow audio capture
+# on HTTPS (or localhost), so every address gets a certificate from Caddy's local CA.
+{$SITE_ADDRESS:localhost} {
+	tls internal
+
+	encode gzip
+
+	handle_path /api/* {
+		reverse_proxy backend:8000
+	}
+
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}

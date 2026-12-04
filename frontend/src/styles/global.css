@@ -1,0 +1,41 @@
+:root {
+  --bg: #0a0b0f;
+  --surface: #101218;
+  --surface-2: #12141a;
+  --border: #1c1e26;
+  --border-strong: #23252e;
+  --text: #edeef2;
+  --text-2: #c8cbd4;
+  --muted: #9ca0ad;
+  --faint: #8a8e9b;
+  --live: #ff5a5f;
+  --accent: #7cffb2;
+  --accent-2: #ffb547;
+  --font-sans: 'Space Grotesk', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+select {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

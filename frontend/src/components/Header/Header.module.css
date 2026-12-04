@@ -1,0 +1,129 @@
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+}
+
+.brand {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* Source pill */
+.pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 18px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.pill:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #4a4d58;
+}
+
+.dot[data-status='live'] {
+  background: var(--live);
+}
+
+.dot[data-status='connecting'] {
+  background: var(--accent-2);
+}
+
+.pillStatus {
+  white-space: nowrap;
+}
+
+.pillSelect {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  padding: 0;
+  outline: none;
+}
+
+.pillSelect option {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+/* Mode switch */
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.segment {
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.segment:hover {
+  color: var(--text);
+}
+
+.segmentOn {
+  background: var(--border-strong);
+  color: #fff;
+}
+
+/* Recognition badge (reuses .pill and .dot) */
+.badge {
+  cursor: default;
+}
+
+.dot[data-status='listening'],
+.dot[data-status='identifying'] {
+  background: var(--accent-2);
+}
+
+.dot[data-status='matched'] {
+  background: var(--accent);
+}
+
+.dot[data-status='error'] {
+  background: var(--live);
+}
