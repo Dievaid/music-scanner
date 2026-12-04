@@ -40,6 +40,26 @@ The stack runs on an always-on machine at home (a Raspberry Pi, NAS or small ser
 2. Open `https://<server-ip>:9443` (your `HTTPS_PORT`) in Edge or Chrome and allow the microphone. The permission is remembered.
 3. The app listens to Windows' **default recording device**. For the best recognition, feed the turntable's line-out (phono preamp → USB audio interface) in as the default device, instead of the built-in mic picking up the room.
 
+### Behind an existing nginx, under a path (e.g. `/audio`)
+
+If nginx already serves the Pi, it can forward a path to this stack:
+
+1. In `.env`, set `BASE_PATH=/audio/` (it must start and end with `/`), `BIND_ADDRESS=127.0.0.1` (so only nginx can reach the stack), and make sure `SITE_ADDRESS` includes `localhost`. Rebuild with `docker compose up -d --build`, because the path is baked into the build.
+2. Inside nginx's **existing HTTPS** `server { }` block, add:
+
+   ```nginx
+   location /audio {
+       allow <allowed-ip>;              # optional: who may use it
+       deny  all;
+       client_max_body_size 5m;         # nginx's 1 MB default can reject audio clips
+       proxy_pass https://localhost:9443;
+   }
+   ```
+
+   Then run `sudo nginx -t && sudo systemctl reload nginx`. Open `https://<your-nginx-address>/audio/`.
+
+**nginx itself must serve HTTPS** for this page, or the browser blocks the microphone. With a domain, `sudo certbot --nginx -d <your-domain>` gets a free trusted certificate. Without one, use a self-signed certificate and trust it on the Surface. Caddy's HTTPS behind nginx doesn't count: what matters is the browser's connection to nginx.
+
 ### Day to day
 
 - **Update:** `git pull && docker compose up -d --build`

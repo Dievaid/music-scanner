@@ -27,7 +27,8 @@ http:// {
 
 	encode gzip
 
-	handle_path /api/* {
+	# BASE_PATH is "/" by default, or e.g. "/audio/" when served under a prefix by another proxy.
+	handle_path {$BASE_PATH:/}api/* {
 		# Clips are under 1 MB; refuse anything much bigger.
 		request_body {
 			max_size 5MB
@@ -37,7 +38,7 @@ http:// {
 
 	handle {
 		root * /srv
-		try_files {path} /index.html
+		try_files {path} {$BASE_PATH:/}index.html
 		file_server
 	}
 }
