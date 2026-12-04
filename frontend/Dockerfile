@@ -1,5 +1,5 @@
 # --- Build the static site ---
-FROM node:22-alpine AS build
+FROM node:22.22-alpine3.24 AS build
 WORKDIR /app
 
 COPY package.json package-lock.json ./
@@ -12,6 +12,6 @@ ENV VITE_API_URL=$VITE_API_URL
 RUN npm run build
 
 # --- Serve it with Caddy (static files + /api proxy + HTTPS) ---
-FROM caddy:2-alpine
+FROM caddy:2.11-alpine
 COPY Caddyfile /etc/caddy/Caddyfile
 COPY --from=build /app/dist /srv

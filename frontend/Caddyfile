@@ -2,6 +2,21 @@
 	# Clients opening the site by IP send no SNI, and behind Docker's port mapping Caddy
 	# can't tell which IP they used. This picks the certificate for those connections.
 	default_sni {$DEFAULT_SNI:localhost}
+
+	# Listen on the same ports that are published on the host (they differ from
+	# 80/443 when another server, e.g. nginx, already uses those).
+	http_port {$HTTP_PORT:80}
+	https_port {$HTTPS_PORT:443}
+
+	# Certificates stay automatic; only the built-in HTTP->HTTPS redirect is replaced
+	# by the port-aware one below.
+	auto_https disable_redirects
+}
+
+# Plain HTTP: send everyone to HTTPS on the right port. Caddy's automatic redirect
+# leaves the port out, which would land on whatever owns 443.
+http:// {
+	redir https://{host}:{$HTTPS_PORT:443}{uri} permanent
 }
 
 # SITE_ADDRESS lists the names/IPs the screen is opened with, comma-separated,
@@ -13,6 +28,10 @@
 	encode gzip
 
 	handle_path /api/* {
+		# Clips are under 1 MB; refuse anything much bigger.
+		request_body {
+			max_size 5MB
+		}
 		reverse_proxy backend:8000
 	}
 

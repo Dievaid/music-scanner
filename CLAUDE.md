@@ -11,7 +11,7 @@ A "now playing" screen for a vinyl setup, meant to run full-screen on a spare Mi
 
 **Current state:** the two halves are connected. The frontend captures from the microphone by default (or tab/system audio), keeps the last few seconds of audio in a ring buffer, detects song changes (gaps, needle lifts, abrupt changes), encodes a clip as WAV, `POST`s it to the backend and shows the match. Until the first match it shows placeholder metadata from `src/data/demoTrack.ts`. A synthesized `demo` source exists in development builds only (`npm run dev`); production builds and the Docker image don't offer it.
 
-The old single-file version (root `index.html`, `main.py`, `requirements.txt`) was replaced by `frontend/` and `backend/`. Its deletion is not committed yet. The root `README.md` still describes the old layout.
+The old single-file version (root `index.html`, `main.py`, `requirements.txt`) was replaced by `frontend/` and `backend/`. Its deletion is not committed yet.
 
 ## Commands
 
@@ -20,7 +20,7 @@ The old single-file version (root `index.html`, `main.py`, `requirements.txt`) w
 ```bash
 cd backend
 python3.11 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt   # runtime deps + fastapi-cli for `fastapi dev`
 fastapi dev               # dev server with reload on http://127.0.0.1:8000, docs at /docs
 python main.py            # or: uvicorn on 0.0.0.0:8000 (reachable from other devices on the LAN)
 ```
@@ -40,11 +40,11 @@ npm run preview           # serve the production build
 ### Docker Compose
 
 ```bash
-cp .env.example .env      # SITE_ADDRESS / DEFAULT_SNI = the LAN IP the Surface uses
+cp .env.example .env      # SITE_ADDRESS / DEFAULT_SNI = the LAN IP the Surface uses; ports 9080/9443
 docker compose up -d --build
 ```
 
-`compose.yaml` runs `backend` (python:3.11-slim, uvicorn on 8000, not published) and `frontend` (Node build stage, then `caddy:2-alpine`). `frontend/Caddyfile` serves `dist/` with an SPA fallback, proxies `/api/*` → `backend:8000` (stripping `/api`), and uses `tls internal` so LAN clients get HTTPS, which capture needs. The image is built with `VITE_API_URL=/api/recognize`. `default_sni` is required: clients opening the site by IP send no SNI, and behind Docker's port mapping Caddy can't match on the IP, so the TLS handshake fails without it.
+`compose.yaml` runs `backend` (`python:3.11-slim-trixie`, uvicorn on 8000, not published) and `frontend` (`node:22.22-alpine3.24` build stage, then `caddy:2.11-alpine`). Base images are pinned on purpose; bump them deliberately. Both services use rotated `json-file` logs (3 × 10 MB). The deploy target is a 64-bit home server (x86-64 or arm64; `shazamio_core` has no 32-bit ARM wheel), and the README has the runbook. `frontend/Caddyfile` serves `dist/` with an SPA fallback, proxies `/api/*` → `backend:8000` (stripping `/api`, 5 MB body limit), and uses `tls internal` so LAN clients get HTTPS, which capture needs. The image is built with `VITE_API_URL=/api/recognize`. The Pi it's deployed on already runs nginx on 80/443 (and another app on 8443), so the stack uses `HTTP_PORT`/`HTTPS_PORT` (9080/9443). Caddy listens on those same ports inside the container (`http_port`/`https_port`), and its automatic redirect is replaced by an `http://` block that redirects to `https://{host}:$HTTPS_PORT`, because the built-in one drops the port. `default_sni` is required: clients opening the site by IP send no SNI, and behind Docker's port mapping Caddy can't match on the IP, so the TLS handshake fails without it.
 
 There are no tests, linter or formatter set up in either half. `npm run build` is the only automated check: it fails on type errors, and on unused locals and parameters (`strict`, `noUnusedLocals`, `noUnusedParameters`).
 
@@ -63,7 +63,7 @@ Everything is in `backend/main.py`:
 
 `album`/`year` come from `sections[].metadata`, `genre` from `genres.primary`, and `offset` (seconds into the song where the clip starts) from `matches[0].offset`. When nothing matches, `found` is `false` and the other fields are `null`. An empty upload returns 400; a decode or Shazam error returns 502.
 
-`requirements.txt` is a full `pip freeze`. It includes packages the code does not use yet (`numpy`, `scipy`, `pydub`, `sounddevice`), left over from the earlier version that captured audio on the server. Keep versions pinned when adding dependencies.
+`requirements.txt` holds the **runtime** dependencies only (a pinned freeze of `fastapi`, `uvicorn[standard]`, `python-multipart`, `shazamio`); the Docker image installs just this file. `numpy` and `pydub` look unused but are shazamio dependencies, so keep them. `requirements-dev.txt` adds the dev tooling (`fastapi-cli` and friends). Keep versions pinned when adding dependencies.
 
 ## Frontend
 
@@ -143,4 +143,4 @@ Each component folder has an `index.ts` barrel and one shared `*.module.css`. Im
 ## Housekeeping
 
 - Do not commit `.DS_Store`, `frontend/tsconfig.tsbuildinfo`, `node_modules/`, `dist/` or `.venv/`. Add them to `.gitignore` if they are missing; the current one is the standard Python template.
-- Update the root `README.md` when you change how to run the project. It still points to the old root-level `requirements.txt`.
+- Update the root `README.md` when you change how to run the project.
